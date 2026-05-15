@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="description" content="Ivannapp — controle de hábitos diários: água, leitura, estudo, treino e dieta" />
+  <title>Ivannapp · Controle de hábitos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+
+  <style>
+    /* ==============================================================
+       IVANNAPP — single-file build.
+       All icons are inline SVG (no CDN). Edit colors in :root below.
+       ============================================================== */
+    :root {
+      --bg-page: #000;
+      --bg-app:  #0a0a0a;
+      --bg-card: #1a1a1a;
+      --bg-soft: #252525;
+      --bg-line: #2a2a2a;
+      --t1: #fff;  --t2: #ccc;  --t3: #9a9a9a;  --t4: #666;
+      --accent:   #a855f7;
+      --accent-2: #ec4899;
+      --success:  #4ade80;
+      --grad:      linear-gradient(135deg, #a855f7, #ec4899);
+      --grad-soft: linear-gradient(110deg, #fff 0%, #e9d5ff 40%, #f9a8d4 100%);
+      --r-lg: 28px;  --r-md: 18px;  --r-sm: 12px;  --r-xs: 8px;
+      --pad: 14px;   --gap: 8px;
+      --font-display: 'Unbounded', system-ui, sans-serif;
+      --font-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    button {
+      background: none; border: none; color: inherit; font: inherit;
+      cursor: pointer; padding: 0; text-align: inherit;
+    }
+    canvas { display: block; max-width: 100%; }
+
+    body {
+      background: var(--bg-page);
+      color: var(--t1);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    @media (max-width: 480px) {
+      body { padding: 0; align-items: stretch; }
+    }
+
+    .phone { width: 100%; max-width: 400px; min-width: 0; }
+    .mock {
+      background: var(--bg-app);
+      border-radius: var(--r-lg);
+      padding: 18px 14px 4px;
+      position: relative;
+      min-width: 0;
+    }
+    @media (min-width: 481px) {
+      .mock {
+        border: 1px solid rgba(255,255,255,0.04);
+        box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      }
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      overflow: hidden; clip: rect(0,0,0,0);
+    }
+
+    /* ICON BASE — SVGs injected by JS use .icon */
+    .icon {
+      width: 1em; height: 1em;
+      display: inline-block;
+      vertical-align: -0.125em;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* HEADER */
+    .app-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 4px 18px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--grad);
+      display: grid; place-items: center;
+      color: #fff; font-size: 16px;
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      line-height: 1;
+      background: var(--grad-soft);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--bg-card);
+      display: grid; place-items: center;
+      color: var(--t2); font-size: 18px;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .icon-btn:hover  { background: var(--bg-soft); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* TYPOGRAPHY */
+    .screen-title {
+      font-size: 24px; font-weight: 700;
+      letter-spacing: -0.5px;
+      padding: 0 4px; margin: 0;
+    }
+    .screen-subtitle {
+      font-size: 13px; color: var(--t3);
+      font-weight: 500;
+      padding: 4px 4px 16px; margin: 0;
+      text-transform: capitalize;
+    }
+    .section-title {
+      font-size: 16px; font-weight: 600;
+      margin: 24px 4px 10px;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .section-title .action {
+      font-size: 12px; color: var(--t3); font-weight: 500; cursor: pointer;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--r-md);
+      padding: var(--pad);
+      min-width: 0;
+    }
+    .card-tag {
+      display: flex; align-items: center; gap: 6px;
+      color: var(--t3); font-size: 13px; margin-bottom: 10px;
+    }
+    .card-tag .icon { font-size: 15px; }
+
+    .big-num {
+      font-size: 32px; font-weight: 700;
+      line-height: 1; letter-spacing: -0.6px;
+      color: var(--t1);
+    }
+    .big-num--md { font-size: 24px; }
+
+    .sub {
+      font-size: 12px; color: var(--t4);
+      line-height: 1.5; margin: 0;
+    }
+    .sub strong { color: var(--t1); font-weight: 600; }
+
+    .delta {
+      font-size: 12px; color: var(--success);
+      font-weight: 500;
+      display: inline-flex; gap: 3px;
+    }
+
+    /* GRID — min-width:0 critical to stop canvas from blowing out columns */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+    .grid-2 > *, .grid-3 > * { min-width: 0; }
+    .mt-2 { margin-top: var(--gap); }
+    .mb-2 { margin-bottom: var(--gap); }
+
+    /* PROGRESS BAR */
+    .progress {
+      width: 100%; height: 6px;
+      background: var(--bg-line);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 14px 0 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--grad);
+      border-radius: 3px;
+      transition: width 0.35s ease;
+    }
+
+    /* GAUGE */
+    .gauge { position: relative; height: 92px; margin: 4px 0; }
+    .gauge svg { width: 100%; height: 100%; display: block; }
+    .gauge-text {
+      position: absolute; top: 32px; left: 0; right: 0;
+      text-align: center;
+    }
+    .gauge-num {
+      font-size: 26px; font-weight: 700; line-height: 1;
+      letter-spacing: -0.4px;
+    }
+    .gauge-labels {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--t4); padding: 0 4px;
+    }
+
+    /* CHART CONTAINERS — width-controlled so canvas can't overflow */
+    .chart {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+    }
+    .chart canvas { width: 100% !important; }
+    .chart--mini { height: 30px; margin: 12px 0 8px; }
+    .chart--bell { height: 64px; margin-top: 12px; }
+    .chart--week { height: 130px; }
+    .chart--bars { height: 180px; }
+
+    /* LIST ROWS */
+    .list { padding: 4px; }
+    .list-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 12px; border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+      min-width: 0;
+    }
+    .list-row:hover  { background: rgba(255,255,255,0.03); }
+    .list-row:active { background: rgba(255,255,255,0.06); }
+    .list-row + .list-row {
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .list-row__icon {
+      width: 38px; height: 38px;
+      border-radius: var(--r-sm);
+      display: grid; place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .list-row__content { flex: 1; min-width: 0; }
+    .list-row__title   { font-size: 14px; font-weight: 600; line-height: 1.3; }
+    .list-row__meta    { font-size: 11px; color: var(--t4); margin-top: 2px; }
+
+    .inner-row { padding: 0 !important; background: none !important; cursor: default !important; border: none !important; }
+    .inner-row + .inner-row { border-top: none !important; }
+
+    .check {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid #3a3a3a;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+      color: #fff; font-size: 13px; font-weight: 700;
+      transition: all 0.2s;
+    }
+    .list-row.done .check {
+      background: var(--grad);
+      border-color: transparent;
+    }
+    .list-row.done .check::after { content: "✓"; }
+    .list-row.done .list-row__title { color: var(--t3); }
+
+    /* SWITCH */
+    .switch {
+      width: 42px; height: 24px;
+      border-radius: 12px;
+      background: var(--bg-line);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .switch.on { background: var(--grad); }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .switch.on::after { transform: translateX(18px); }
+
+    /* TIME PILL */
+    .time-pill {
+      background: var(--bg-soft);
+      padding: 5px 11px;
+      border-radius: var(--r-xs);
+      font-size: 12px;
+      color: var(--t2);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .time-pill:hover  { background: #303030; }
+    .time-pill:active { background: #1f1f1f; }
+
+    /* DAY DOTS */
+    .dots { display: flex; gap: 3px; margin-top: 10px; }
+    .dots span {
+      flex: 1; height: 5px; border-radius: 3px;
+      background: var(--bg-line);
+    }
+    .dots span.f { background: var(--grad); }
+
+    /* BADGES */
+    .badge {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+    .badge.locked { opacity: 0.35; }
+    .badge__emoji { font-size: 24px; line-height: 1; margin-bottom: 6px; }
+    .badge__name  { font-size: 11px; font-weight: 600; color: var(--t1); }
+    .badge__desc  { font-size: 10px; color: var(--t4); margin-top: 3px; line-height: 1.3; }
+
+    /* HEATMAP */
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .heatmap__labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      font-size: 10px; color: var(--t4);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .heat {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      background: var(--bg-line);
+    }
+    .heat--1 { background: #3a2a4a; }
+    .heat--2 { background: #5b3680; }
+    .heat--3 { background: #8b4ec0; }
+    .heat--4 { background: #c084fc; }
+    .heatmap-legend {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; color: var(--t4);
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+    .heatmap-legend .heat { width: 10px; }
+
+    /* FAB */
+    .fab {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: var(--grad);
+      display: grid; place-items: center;
+      margin: 16px auto 8px;
+      color: #fff; font-size: 24px;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.3);
+      transition: transform 0.15s;
+    }
+    .fab:active { transform: scale(0.94); }
+
+    /* CUSTOM ALARM ROW */
+    .custom-alarm {
+      width: 100%;
+      margin-top: 12px;
+      display: flex !important;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .custom-alarm .arrow {
+      color: var(--t4); font-size: 18px;
+    }
+
+    /* SCREENS + NAV */
+    .screen { display: block; }
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0 6px;
+      border-top: 1px solid #1f1f1f;
+      margin: 20px -14px 0;
+    }
+    .nav-btn {
+      flex: 1;
+      text-align: center;
+      padding: 6px 0;
+      color: var(--t4);
+      transition: color 0.15s;
+    }
+    .nav-btn.on { color: #c084fc; }
+    .nav-btn .icon { font-size: 22px; display: block; margin: 0 auto; }
+    .nav-btn span {
+      display: block;
+      font-size: 11px;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 80px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(40,40,40,0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      max-width: 320px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.08);
+      z-index: 1000;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* HABIT ICON BACKGROUNDS */
+    .bg-water { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .bg-read  { background: rgba(168,85,247,0.15); color: #c084fc; }
+    .bg-learn { background: rgba(234,179,8,0.15);  color: #facc15; }
+    .bg-gym   { background: rgba(236,72,153,0.15); color: #f472b6; }
+    .bg-diet  { background: rgba(34,197,94,0.15);  color: #4ade80; }
+    .bg-mute  { background: var(--bg-soft); color: var(--t2); }
+
+    .stat-card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px;
+    }
+    .stat-card-header h4 { font-size: 14px; font-weight: 600; margin: 0; }
+
+    /* INTRO HELP CARD */
+    .intro {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(236, 72, 153, 0.10));
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: var(--r-md);
+      padding: 14px 14px 12px;
+      margin: 0 4px 14px;
+      position: relative;
+    }
+    .intro-title {
+      font-size: 13px; font-weight: 700;
+      color: #fff;
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 6px;
+    }
+    .intro-body {
+      font-size: 12px; color: var(--t2);
+      line-height: 1.55;
+    }
+    .intro-close {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: var(--t3);
+      cursor: pointer;
+    }
+    .intro-close:hover { background: rgba(255,255,255,0.05); color: #fff; }
+
+    /* HABIT REMOVE BUTTON (Habits screen) */
+    .remove-habit {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      color: var(--t3);
+      display: grid; place-items: center;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .card:hover .remove-habit { opacity: 1; }
+    .remove-habit:hover { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    @media (max-width: 480px) {
+      .remove-habit { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="mock">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand" id="brand-btn" role="button" tabindex="0">
+        <div class="brand-mark"><i data-icon="flame"></i></div>
+        <span class="brand-name">Ivannapp</span>
+      </div>
+      <button class="icon-btn" id="notifications-btn" aria-label="Notifications">
+        <i data-icon="bell"></i>
+      </button>
+    </header>
+
+    <h2 class="sr-only">Ivannapp — controle de hábitos diários</h2>
+
+
+    <!-- SCREEN: TODAY -->
+    <section class="screen" id="screen-today">
+      <h1 class="screen-title">Hoje</h1>
+      <p class="screen-subtitle" id="today-date">Hoje</p>
+
+      <!-- Card de ajuda inicial — fecha clicando no × e não volta mais -->
+      <div class="intro" id="intro-card">
+        <div class="intro-title">💡 Como usar o app</div>
+        <div class="intro-body">
+          Toque em qualquer hábito abaixo pra marcar como concluído.
+          Use a barra de baixo pra trocar de tela (Hoje · Hábitos · Stats · Alarmes).
+          Suas marcações ficam salvas neste navegador.
+        </div>
+        <div class="intro-close" id="intro-close" role="button" aria-label="Fechar dica">✕</div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-tag"><i data-icon="target"></i> Hoje</div>
+          <div class="big-num" id="today-pct">80%</div>
+          <div class="progress">
+            <div class="progress-fill" id="today-fill" style="width: 80%"></div>
+          </div>
+          <p class="sub"><strong id="done-count">4</strong> de <strong id="total-count">5</strong> hábitos feitos</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag"><i data-icon="flame"></i> Sequência</div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 70" aria-hidden="true">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0" x2="1">
+                  <stop offset="0%"   stop-color="#6366f1"/>
+                  <stop offset="50%"  stop-color="#a855f7"/>
+                  <stop offset="100%" stop-color="#ec4899"/>
+                </linearGradient>
+              </defs>
+              <path d="M 15 60 A 45 45 0 0 1 105 60" stroke="#2a2a2a" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <path d="M 15 60 A 45 45 0 0 1 105 60" stroke="url(#gaugeGrad)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="141.4" stroke-dashoffset="35"/>
+              <circle cx="92" cy="22" r="3.5" fill="#fff"/>
+            </svg>
+            <div class="gauge-text">
+              <div class="gauge-num">23</div>
+              <p class="sub">dias</p>
+            </div>
+          </div>
+          <div class="gauge-labels"><span>Início</span><span>Meta 30d</span></div>
+        </article>
+      </div>
+
+      <div class="grid-2 mt-2">
+        <article class="card">
+          <div class="card-tag"><i data-icon="clock"></i> Horário ideal</div>
+          <div class="big-num">7h</div>
+          <div class="chart chart--mini"><canvas id="line1"></canvas></div>
+          <p class="sub">Você costuma <strong>cumprir mais</strong> de manhã</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag"><i data-icon="barbell"></i> Pico de treino</div>
+          <div class="big-num">18-19h</div>
+          <div class="chart chart--bell"><canvas id="line2"></canvas></div>
+        </article>
+      </div>
+
+      <h3 class="section-title">Desempenho geral</h3>
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-tag"><i data-icon="bolt"></i> Conclusão</div>
+          <div class="big-num big-num--md">87.3%</div>
+          <span class="delta">▲ 5.2%</span>
+        </article>
+        <article class="card">
+          <div class="card-tag"><i data-icon="chart-line"></i> Média semanal</div>
+          <div class="big-num big-num--md">4.6/5</div>
+          <span class="delta">▲ 0.3</span>
+        </article>
+      </div>
+
+      <h3 class="section-title">Hábitos de hoje <span class="action" style="cursor:default; pointer-events:none;">Toque pra marcar</span></h3>
+      <div class="card list">
+        <div class="list-row done" data-name="Água">
+          <div class="list-row__icon bg-water"><i data-icon="droplet"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Beber água</div>
+            <div class="list-row__meta">8 copos · 7:00</div>
+          </div>
+          <div class="check"></div>
+        </div>
+        <div class="list-row done" data-name="Leitura">
+          <div class="list-row__icon bg-read"><i data-icon="book"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Ler 30 minutos</div>
+            <div class="list-row__meta">Diariamente · 20:30</div>
+          </div>
+          <div class="check"></div>
+        </div>
+        <div class="list-row done" data-name="Estudo">
+          <div class="list-row__icon bg-learn"><i data-icon="bulb"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Estudar</div>
+            <div class="list-row__meta">45 min · 17:00</div>
+          </div>
+          <div class="check"></div>
+        </div>
+        <div class="list-row done" data-name="Treino">
+          <div class="list-row__icon bg-gym"><i data-icon="barbell"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Treino na academia</div>
+            <div class="list-row__meta">1 hora · 18:30</div>
+          </div>
+          <div class="check"></div>
+        </div>
+        <div class="list-row" data-name="Dieta">
+          <div class="list-row__icon bg-diet"><i data-icon="salad"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Refeições saudáveis</div>
+            <div class="list-row__meta">3 refeições rastreadas</div>
+          </div>
+          <div class="check"></div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Esta semana <span class="delta">▲ 12%</span></h3>
+      <article class="card">
+        <div class="chart chart--week"><canvas id="weekChart"></canvas></div>
+      </article>
+    </section>
+
+
+    <!-- SCREEN: HABITS -->
+    <section class="screen" id="screen-habits">
+      <h1 class="screen-title">Seus hábitos</h1>
+      <p class="screen-subtitle">5 rotinas ativas · toque no <strong>+</strong> pra adicionar</p>
+
+      <div class="grid-2 mb-2">
+        <article class="card">
+          <p class="sub">Hábitos ativos</p>
+          <div class="big-num big-num--md" id="active-habits-count" style="margin-top: 4px;">5</div>
+        </article>
+        <article class="card">
+          <p class="sub">Sequência média</p>
+          <div class="big-num big-num--md" style="margin-top: 4px;">18d</div>
+        </article>
+      </div>
+
+      <div id="habits-list">
+        <article class="card mb-2" style="position: relative;" data-habit-id="agua">
+          <div class="remove-habit" data-remove="agua" title="Remover">✕</div>
+          <div class="list-row inner-row">
+            <div class="list-row__icon bg-water"><i data-icon="droplet"></i></div>
+            <div class="list-row__content">
+              <div class="list-row__title">Beber água</div>
+              <div class="list-row__meta">8 copos · sequência de 21 dias 🔥</div>
+            </div>
+            <div class="time-pill" data-target="agua">7:00</div>
+          </div>
+          <div class="dots"><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span></div>
+          <p class="sub" style="margin-top: 8px;">7/7 nesta semana · 100%</p>
+        </article>
+
+        <article class="card mb-2" style="position: relative;" data-habit-id="leitura">
+          <div class="remove-habit" data-remove="leitura" title="Remover">✕</div>
+          <div class="list-row inner-row">
+            <div class="list-row__icon bg-read"><i data-icon="book"></i></div>
+            <div class="list-row__content">
+              <div class="list-row__title">Ler 30 minutos</div>
+              <div class="list-row__meta">Diário · sequência de 14 dias</div>
+            </div>
+            <div class="time-pill" data-target="leitura">20:30</div>
+          </div>
+          <div class="dots"><span class="f"></span><span class="f"></span><span></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span></div>
+          <p class="sub" style="margin-top: 8px;">6/7 nesta semana · 86%</p>
+        </article>
+
+        <article class="card mb-2" style="position: relative;" data-habit-id="estudo">
+          <div class="remove-habit" data-remove="estudo" title="Remover">✕</div>
+          <div class="list-row inner-row">
+            <div class="list-row__icon bg-learn"><i data-icon="bulb"></i></div>
+            <div class="list-row__content">
+              <div class="list-row__title">Estudar</div>
+              <div class="list-row__meta">45 min · sequência de 23 dias 🔥</div>
+            </div>
+            <div class="time-pill" data-target="estudo">17:00</div>
+          </div>
+          <div class="dots"><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span></div>
+          <p class="sub" style="margin-top: 8px;">7/7 nesta semana · 100%</p>
+        </article>
+
+        <article class="card mb-2" style="position: relative;" data-habit-id="treino">
+          <div class="remove-habit" data-remove="treino" title="Remover">✕</div>
+          <div class="list-row inner-row">
+            <div class="list-row__icon bg-gym"><i data-icon="barbell"></i></div>
+            <div class="list-row__content">
+              <div class="list-row__title">Treino na academia</div>
+              <div class="list-row__meta">1 hora · sequência de 9 dias</div>
+            </div>
+            <div class="time-pill" data-target="treino">18:30</div>
+          </div>
+          <div class="dots"><span class="f"></span><span></span><span class="f"></span><span></span><span class="f"></span><span class="f"></span><span class="f"></span></div>
+          <p class="sub" style="margin-top: 8px;">5/7 nesta semana · 71%</p>
+        </article>
+
+        <article class="card mb-2" style="position: relative;" data-habit-id="dieta">
+          <div class="remove-habit" data-remove="dieta" title="Remover">✕</div>
+          <div class="list-row inner-row">
+            <div class="list-row__icon bg-diet"><i data-icon="salad"></i></div>
+            <div class="list-row__content">
+              <div class="list-row__title">Refeições saudáveis</div>
+              <div class="list-row__meta">3 refeições · sequência de 6 dias</div>
+            </div>
+            <div class="time-pill" data-target="dieta">Dia todo</div>
+          </div>
+          <div class="dots"><span></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span></span></div>
+          <p class="sub" style="margin-top: 8px;">5/7 nesta semana · 71%</p>
+        </article>
+      </div>
+
+      <button class="fab" id="add-habit-btn" aria-label="Adicionar novo hábito" title="Adicionar hábito">
+        <i data-icon="plus"></i>
+      </button>
+      <p class="sub" style="text-align: center; margin-top: -4px; margin-bottom: 8px;">Adicionar novo hábito</p>
+    </section>
+
+
+    <!-- SCREEN: STATS -->
+    <section class="screen" id="screen-stats">
+      <h1 class="screen-title">Estatísticas</h1>
+      <p class="screen-subtitle">Visão geral do seu progresso</p>
+
+      <div class="grid-2 mb-2">
+        <article class="card">
+          <div class="card-tag">Total concluído</div>
+          <div class="big-num big-num--md">347</div>
+          <span class="delta">▲ 28 este mês</span>
+        </article>
+        <article class="card">
+          <div class="card-tag">Maior sequência</div>
+          <div class="big-num big-num--md">42 dias</div>
+          <p class="sub" style="margin-top: 2px;">Hábito de estudo</p>
+        </article>
+      </div>
+
+      <article class="card mb-2">
+        <div class="stat-card-header">
+          <h4>Maio 2026</h4>
+          <p class="sub">Últimas 5 semanas</p>
+        </div>
+        <div class="heatmap__labels">
+          <span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span>
+        </div>
+        <div class="heatmap">
+          <div class="heat heat--2"></div><div class="heat heat--3"></div><div class="heat heat--4"></div><div class="heat heat--3"></div><div class="heat heat--2"></div><div class="heat heat--1"></div><div class="heat heat--3"></div>
+          <div class="heat heat--4"></div><div class="heat heat--4"></div><div class="heat heat--3"></div><div class="heat heat--4"></div><div class="heat heat--2"></div><div class="heat heat--3"></div><div class="heat heat--4"></div>
+          <div class="heat heat--3"></div><div class="heat heat--4"></div><div class="heat heat--4"></div><div class="heat heat--3"></div><div class="heat heat--4"></div><div class="heat heat--2"></div><div class="heat heat--1"></div>
+          <div class="heat heat--4"></div><div class="heat heat--3"></div><div class="heat heat--4"></div><div class="heat heat--4"></div><div class="heat heat--3"></div><div class="heat heat--4"></div><div class="heat heat--3"></div>
+          <div class="heat heat--4"></div><div class="heat heat--4"></div><div class="heat heat--3"></div><div class="heat heat--4"></div><div class="heat"></div><div class="heat"></div><div class="heat"></div>
+        </div>
+        <div class="heatmap-legend">
+          Menos <span class="heat"></span><span class="heat heat--1"></span><span class="heat heat--2"></span><span class="heat heat--3"></span><span class="heat heat--4"></span> Mais
+        </div>
+      </article>
+
+      <article class="card mb-2">
+        <p class="sub" style="margin-bottom: 12px;">Conclusão por hábito</p>
+        <div class="chart chart--bars"><canvas id="habitBars"></canvas></div>
+      </article>
+
+      <h3 class="section-title">Conquistas</h3>
+      <div class="grid-3">
+        <div class="badge"><div class="badge__emoji">🔥</div><div class="badge__name">Guerreiro semanal</div><div class="badge__desc">Sequência de 7 dias</div></div>
+        <div class="badge"><div class="badge__emoji">⭐</div><div class="badge__name">Dia perfeito</div><div class="badge__desc">Todos os 5 feitos</div></div>
+        <div class="badge"><div class="badge__emoji">🌅</div><div class="badge__name">Madrugador</div><div class="badge__desc">Antes das 8h</div></div>
+        <div class="badge locked"><div class="badge__emoji">🏆</div><div class="badge__name">Pro 30 dias</div><div class="badge__desc">23/30 dias</div></div>
+        <div class="badge locked"><div class="badge__emoji">📚</div><div class="badge__name">Devorador</div><div class="badge__desc">5/10 livros</div></div>
+        <div class="badge locked"><div class="badge__emoji">💎</div><div class="badge__name">Diamante</div><div class="badge__desc">Sequência de 100 dias</div></div>
+      </div>
+    </section>
+
+
+    <!-- SCREEN: ALARMS -->
+    <section class="screen" id="screen-alarms">
+      <h1 class="screen-title">Alarmes</h1>
+      <p class="screen-subtitle">Toque no botão pra ligar/desligar · toque no horário pra editar</p>
+
+      <div class="card list">
+        <div class="list-row inner-row" style="padding: 11px 12px !important;">
+          <div class="list-row__icon bg-water"><i data-icon="droplet"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Beber água</div>
+            <div class="list-row__meta">A cada 2 horas a partir de</div>
+          </div>
+          <div class="time-pill" data-target="alarm-agua">7:00</div>
+          <div class="switch on" data-alarm="agua"></div>
+        </div>
+        <div class="list-row inner-row" style="padding: 11px 12px !important; border-top: 1px solid rgba(255,255,255,0.04) !important;">
+          <div class="list-row__icon bg-read"><i data-icon="book"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Ler 30 minutos</div>
+            <div class="list-row__meta">Lembrete diário</div>
+          </div>
+          <div class="time-pill" data-target="alarm-leitura">20:30</div>
+          <div class="switch on" data-alarm="leitura"></div>
+        </div>
+        <div class="list-row inner-row" style="padding: 11px 12px !important; border-top: 1px solid rgba(255,255,255,0.04) !important;">
+          <div class="list-row__icon bg-learn"><i data-icon="bulb"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Sessão de estudo</div>
+            <div class="list-row__meta">Apenas dias úteis</div>
+          </div>
+          <div class="time-pill" data-target="alarm-estudo">17:00</div>
+          <div class="switch on" data-alarm="estudo"></div>
+        </div>
+        <div class="list-row inner-row" style="padding: 11px 12px !important; border-top: 1px solid rgba(255,255,255,0.04) !important;">
+          <div class="list-row__icon bg-gym"><i data-icon="barbell"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Hora do treino</div>
+            <div class="list-row__meta">Seg, Qua, Sex</div>
+          </div>
+          <div class="time-pill" data-target="alarm-treino">18:30</div>
+          <div class="switch on" data-alarm="treino"></div>
+        </div>
+        <div class="list-row inner-row" style="padding: 11px 12px !important; border-top: 1px solid rgba(255,255,255,0.04) !important;">
+          <div class="list-row__icon bg-diet"><i data-icon="salad"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Check-in das refeições</div>
+            <div class="list-row__meta">3× por dia</div>
+          </div>
+          <div class="time-pill" data-target="alarm-dieta">8h · 13h · 19h</div>
+          <div class="switch" data-alarm="dieta"></div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Notificações</h3>
+      <div class="card list">
+        <div class="list-row inner-row" style="padding: 11px 12px !important;">
+          <div class="list-row__icon bg-mute"><i data-icon="volume"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Som</div>
+            <div class="list-row__meta">Toque padrão</div>
+          </div>
+          <div class="switch on" data-alarm="som"></div>
+        </div>
+        <div class="list-row inner-row" style="padding: 11px 12px !important; border-top: 1px solid rgba(255,255,255,0.04) !important;">
+          <div class="list-row__icon bg-mute"><i data-icon="vibration"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Vibração</div>
+            <div class="list-row__meta">Pulsar duas vezes</div>
+          </div>
+          <div class="switch on" data-alarm="vibracao"></div>
+        </div>
+        <div class="list-row inner-row" style="padding: 11px 12px !important; border-top: 1px solid rgba(255,255,255,0.04) !important;">
+          <div class="list-row__icon bg-mute"><i data-icon="mail"></i></div>
+          <div class="list-row__content">
+            <div class="list-row__title">Resumo diário</div>
+            <div class="list-row__meta">Recap às 21:00</div>
+          </div>
+          <div class="switch" data-alarm="resumo"></div>
+        </div>
+      </div>
+
+      <button class="card custom-alarm" id="custom-alarm">
+        <div class="list-row__icon" style="background: rgba(168,85,247,0.15); color: #c084fc;">
+          <i data-icon="plus"></i>
+        </div>
+        <div class="list-row__content">
+          <div class="list-row__title">Adicionar lembrete personalizado</div>
+          <div class="list-row__meta">Criar seu próprio horário</div>
+        </div>
+        <i data-icon="arrow-right" class="arrow"></i>
+      </button>
+    </section>
+
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn on" data-screen="screen-today"><i data-icon="home"></i><span>Hoje</span></button>
+      <button class="nav-btn" data-screen="screen-habits"><i data-icon="list-check"></i><span>Hábitos</span></button>
+      <button class="nav-btn" data-screen="screen-stats"><i data-icon="chart-bar"></i><span>Stats</span></button>
+      <button class="nav-btn" data-screen="screen-alarms"><i data-icon="bell"></i><span>Alarmes</span></button>
+    </nav>
+
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- ICONS — inline SVG, no CDN ---------- */
+  const ICONS = {
+    'flame':       '<path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/>',
+    'bell':        '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
+    'target':      '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    'clock':       '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'barbell':     '<path d="M2 12h2"/><path d="M6 8v8"/><path d="M9 6v12"/><path d="M15 6v12"/><path d="M18 8v8"/><path d="M22 12h-2"/><path d="M9 12h6"/>',
+    'bolt':        '<path d="M13 3l-9 12h6l-1 6l9-12h-6z"/>',
+    'chart-line':  '<path d="M4 19h16"/><path d="M4 15l4-6l4 2l4-5l4 4"/>',
+    'droplet':     '<path d="M12 3c-3 5-6 7-6 11a6 6 0 1 0 12 0c0-4-3-6-6-11z"/>',
+    'book':        '<path d="M3 5a4 2 0 0 1 4 0a4 2 0 0 1 5 0a4 2 0 0 1 5 0a4 2 0 0 1 4 0"/><path d="M3 5v14"/><path d="M21 5v14"/><path d="M12 5v14"/><path d="M3 19a4 2 0 0 1 4 0a4 2 0 0 1 5 0a4 2 0 0 1 5 0a4 2 0 0 1 4 0"/>',
+    'bulb':        '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/>',
+    'salad':       '<path d="M3 11h18l-1 8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M8 7l3 4"/><path d="M14 5l-1 6"/><path d="M17 8l-1 3"/>',
+    'home':        '<path d="M3 12l9-9l9 9"/><path d="M5 10v10h14v-10"/><path d="M10 20v-6h4v6"/>',
+    'list-check':  '<path d="M3 6l2 2l3-3"/><path d="M3 13l2 2l3-3"/><path d="M3 20l2 2l3-3"/><path d="M13 6h8"/><path d="M13 14h8"/><path d="M13 21h8"/>',
+    'chart-bar':   '<path d="M3 20h18"/><path d="M5 20v-6"/><path d="M11 20v-10"/><path d="M17 20v-14"/>',
+    'volume':      '<path d="M9 8l-4 3v2l4 3l1-1V9l-1-1z"/><path d="M14 10a2 2 0 0 1 0 4"/><path d="M17 7a5 5 0 0 1 0 10"/>',
+    'vibration':   '<rect x="7" y="3" width="8" height="18" rx="1"/><path d="M11 18h.01"/><path d="M18 8l2 2"/><path d="M18 14l2-2"/><path d="M3 8l-1 2"/><path d="M3 14l-1-2"/>',
+    'mail':        '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6l9-6"/>',
+    'plus':        '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    'arrow-right': '<path d="M5 12h14"/><path d="M13 18l6-6l-6-6"/>',
+  };
+
+  function swapIcons() {
+    document.querySelectorAll('i[data-icon]').forEach(el => {
+      const name = el.dataset.icon;
+      const inner = ICONS[name];
+      if (!inner) return;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('class', 'icon');
+      svg.innerHTML = inner;
+      el.replaceWith(svg);
+    });
+  }
+  swapIcons();
+
+  /* ---------- TOAST ---------- */
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function toast(message, ms) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 2800);
+  }
+
+  /* ---------- LOCALSTORAGE (salva tudo no navegador) ---------- */
+  const KEY = 'ivannapp_v2';
+  function saveState() {
+    const today = [...document.querySelectorAll('#screen-today .list-row')].map(r => ({
+      name: r.dataset.name,
+      done: r.classList.contains('done')
+    }));
+    const switches = [...document.querySelectorAll('.switch')].map(s => ({
+      name: s.dataset.alarm,
+      on: s.classList.contains('on')
+    }));
+    const times = {};
+    document.querySelectorAll('.time-pill[data-target]').forEach(p => {
+      times[p.dataset.target] = p.textContent.trim();
+    });
+    const introHidden = document.getElementById('intro-card')?.style.display === 'none';
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ today, switches, times, introHidden }));
+    } catch (e) {}
+  }
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+      s.today?.forEach(h => {
+        const row = document.querySelector(`#screen-today .list-row[data-name="${h.name}"]`);
+        if (row) row.classList.toggle('done', h.done);
+      });
+      s.switches?.forEach(sw => {
+        const el = document.querySelector(`.switch[data-alarm="${sw.name}"]`);
+        if (el) el.classList.toggle('on', sw.on);
+      });
+      if (s.times) {
+        Object.entries(s.times).forEach(([target, val]) => {
+          document.querySelectorAll(`.time-pill[data-target="${target}"]`).forEach(p => {
+            p.textContent = val;
+          });
+        });
+      }
+      if (s.introHidden) {
+        const intro = document.getElementById('intro-card');
+        if (intro) intro.style.display = 'none';
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- TELA HOJE: marcar/desmarcar hábito ---------- */
+  const todayRows = document.querySelectorAll('#screen-today .list-row');
+  const pctEl    = document.getElementById('today-pct');
+  const fillEl   = document.getElementById('today-fill');
+  const countEl  = document.getElementById('done-count');
+  const totalEl  = document.getElementById('total-count');
+
+  function refreshToday() {
+    const total = todayRows.length;
+    const done  = document.querySelectorAll('#screen-today .list-row.done').length;
+    const pct   = total ? Math.round((done / total) * 100) : 0;
+    pctEl.textContent   = pct + '%';
+    fillEl.style.width  = pct + '%';
+    countEl.textContent = done;
+    if (totalEl) totalEl.textContent = total;
+    if (done === total && total > 0) toast('🎉 Todos os hábitos feitos hoje!');
+  }
+  todayRows.forEach(row => {
+    row.addEventListener('click', () => {
+      row.classList.toggle('done');
+      refreshToday();
+      saveState();
+    });
+  });
+
+  /* ---------- CARD DE AJUDA: fechar e não voltar ---------- */
+  const introClose = document.getElementById('intro-close');
+  if (introClose) {
+    introClose.addEventListener('click', e => {
+      e.stopPropagation();
+      document.getElementById('intro-card').style.display = 'none';
+      saveState();
+    });
+  }
+
+  /* ---------- SWITCHES (liga/desliga alarme) ---------- */
+  document.querySelectorAll('.switch').forEach(sw => {
+    sw.addEventListener('click', e => {
+      e.stopPropagation();
+      sw.classList.toggle('on');
+      const name = sw.dataset.alarm || 'lembrete';
+      toast(sw.classList.contains('on') ? `Lembrete "${name}" ligado` : `Lembrete "${name}" desligado`);
+      saveState();
+    });
+  });
+
+  /* ---------- TIME PILLS: editar horário com prompt real ---------- */
+  document.querySelectorAll('.time-pill').forEach(pill => {
+    pill.addEventListener('click', e => {
+      e.stopPropagation();
+      const atual = pill.textContent.trim();
+      const novo = prompt('Novo horário (ex: 7:00 ou 18:30):', atual);
+      if (novo && novo.trim()) {
+        pill.textContent = novo.trim();
+        toast(`Horário atualizado pra ${novo.trim()}`);
+        saveState();
+      }
+    });
+  });
+
+  /* ---------- ADICIONAR NOVO HÁBITO (botão +) ---------- */
+  const COLORS = ['bg-water', 'bg-read', 'bg-learn', 'bg-gym', 'bg-diet'];
+  const addBtn = document.getElementById('add-habit-btn');
+  if (addBtn) {
+    addBtn.addEventListener('click', () => {
+      const nome = prompt('Nome do novo hábito (ex: Meditação):');
+      if (!nome || !nome.trim()) return;
+      const horario = prompt('Horário do lembrete (ex: 7:00) — deixe em branco se não tiver:', '');
+
+      const colorClass = COLORS[Math.floor(Math.random() * COLORS.length)];
+      const slug = nome.trim().toLowerCase().replace(/\s+/g, '-');
+
+      // Adiciona na lista de Hábitos (tela Habits)
+      const habitsList = document.getElementById('habits-list');
+      if (habitsList) {
+        const card = document.createElement('article');
+        card.className = 'card mb-2';
+        card.style.position = 'relative';
+        card.dataset.habitId = slug;
+        card.innerHTML = `
+          <div class="remove-habit" data-remove="${slug}" title="Remover">✕</div>
+          <div class="list-row inner-row">
+            <div class="list-row__icon ${colorClass}"><svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="5"/></svg></div>
+            <div class="list-row__content">
+              <div class="list-row__title">${nome.trim()}</div>
+              <div class="list-row__meta">Novo hábito · sequência de 0 dias</div>
+            </div>
+            <div class="time-pill" data-target="${slug}">${horario && horario.trim() ? horario.trim() : 'Dia todo'}</div>
+          </div>
+          <div class="dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="sub" style="margin-top: 8px;">0/7 nesta semana · 0%</p>
+        `;
+        habitsList.appendChild(card);
+        wireHabitCard(card);
+      }
+
+      // Adiciona na lista de Hoje
+      const todayList = document.querySelector('#screen-today .card.list');
+      if (todayList) {
+        const row = document.createElement('div');
+        row.className = 'list-row';
+        row.dataset.name = nome.trim();
+        row.innerHTML = `
+          <div class="list-row__icon ${colorClass}"><svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="5"/></svg></div>
+          <div class="list-row__content">
+            <div class="list-row__title">${nome.trim()}</div>
+            <div class="list-row__meta">${horario && horario.trim() ? horario.trim() : 'Dia todo'}</div>
+          </div>
+          <div class="check"></div>
+        `;
+        todayList.appendChild(row);
+        row.addEventListener('click', () => {
+          row.classList.toggle('done');
+          // recalcula com a lista atualizada
+          const all = document.querySelectorAll('#screen-today .list-row');
+          const done = document.querySelectorAll('#screen-today .list-row.done').length;
+          const pct = Math.round((done / all.length) * 100);
+          pctEl.textContent = pct + '%';
+          fillEl.style.width = pct + '%';
+          countEl.textContent = done;
+          if (totalEl) totalEl.textContent = all.length;
+          saveState();
+        });
+      }
+
+      // Atualiza contador de Hábitos ativos
+      const activeCountEl = document.getElementById('active-habits-count');
+      if (activeCountEl) {
+        const total = document.querySelectorAll('#habits-list > article').length;
+        activeCountEl.textContent = total;
+      }
+      // Atualiza "X de Y" no card Hoje
+      if (totalEl) totalEl.textContent = document.querySelectorAll('#screen-today .list-row').length;
+
+      toast(`✓ Hábito "${nome.trim()}" adicionado`);
+    });
+  }
+
+  /* ---------- REMOVER HÁBITO ---------- */
+  function wireHabitCard(card) {
+    const removeBtn = card.querySelector('.remove-habit');
+    if (!removeBtn) return;
+    removeBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const nome = card.querySelector('.list-row__title')?.textContent || 'esse hábito';
+      if (!confirm(`Remover "${nome}"?`)) return;
+      // remove dos hábitos
+      card.remove();
+      // remove de hoje também (procura pelo título)
+      document.querySelectorAll('#screen-today .list-row').forEach(r => {
+        if (r.querySelector('.list-row__title')?.textContent === nome) r.remove();
+      });
+      // atualiza contadores
+      const total = document.querySelectorAll('#habits-list > article').length;
+      const activeCountEl = document.getElementById('active-habits-count');
+      if (activeCountEl) activeCountEl.textContent = total;
+      const todayTotal = document.querySelectorAll('#screen-today .list-row').length;
+      const todayDone  = document.querySelectorAll('#screen-today .list-row.done').length;
+      const pct = todayTotal ? Math.round(todayDone / todayTotal * 100) : 0;
+      pctEl.textContent = pct + '%';
+      fillEl.style.width = pct + '%';
+      countEl.textContent = todayDone;
+      if (totalEl) totalEl.textContent = todayTotal;
+      toast(`Hábito "${nome}" removido`);
+    });
+  }
+  document.querySelectorAll('#habits-list > article').forEach(wireHabitCard);
+
+  /* ---------- BOTÕES DO TOPO ---------- */
+  const brandBtn = document.getElementById('brand-btn');
+  if (brandBtn) brandBtn.addEventListener('click', () => toast('Ivannapp · seu app de hábitos'));
+  const notifBtn = document.getElementById('notifications-btn');
+  if (notifBtn) notifBtn.addEventListener('click', () => toast('Nenhuma notificação nova'));
+
+  /* ---------- ADICIONAR LEMBRETE PERSONALIZADO ---------- */
+  const customAlarm = document.getElementById('custom-alarm');
+  if (customAlarm) {
+    customAlarm.addEventListener('click', () => {
+      const nome = prompt('Nome do lembrete:');
+      if (!nome || !nome.trim()) return;
+      const horario = prompt('Horário (ex: 7:00):', '');
+      if (!horario || !horario.trim()) return;
+      toast(`✓ Lembrete "${nome.trim()}" criado para ${horario.trim()}`);
+    });
+  }
+
+  /* ---------- CHARTS ---------- */
+  const charts = {};
+
+  charts.line1 = new Chart(document.getElementById('line1'), {
+    type: 'line',
+    data: { labels: Array(20).fill(''), datasets: [{
+      data: [2,2,2,2,2,2,2,3,3,3,3,3,3,3,2.5,2,2,2,2,2],
+      borderColor: '#a855f7', borderWidth: 2,
+      pointRadius: ctx => ctx.dataIndex === 9 ? 4 : 0,
+      pointBackgroundColor: '#fff', pointBorderColor: '#a855f7', pointBorderWidth: 2,
+      tension: 0.4
+    }]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false }, y: { display: false, min: 0, max: 4 } }
+    }
+  });
+
+  charts.line2 = new Chart(document.getElementById('line2'), {
+    type: 'line',
+    data: { labels: Array(15).fill(''), datasets: [
+      {
+        data: [0.2,0.3,0.4,0.6,0.9,1.4,2.1,2.9,2.5,1.7,1.0,0.5,0.3,0.2,0.15],
+        borderColor: '#a855f7', borderWidth: 2.5,
+        pointRadius: ctx => ctx.dataIndex === 7 ? 3.5 : 0,
+        pointBackgroundColor: '#fff', pointBorderColor: '#a855f7', pointBorderWidth: 2,
+        tension: 0.45
+      },
+      { data: Array(15).fill(0.05),
+        borderColor: '#2a2a2a', borderWidth: 1, pointRadius: 0, tension: 0 }
+    ]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false }, y: { display: false, min: 0, max: 3.5 } }
+    }
+  });
+
+  const weekCanvas = document.getElementById('weekChart');
+  const wctx = weekCanvas.getContext('2d');
+  const grad = wctx.createLinearGradient(0, 0, 0, 130);
+  grad.addColorStop(0, 'rgba(168, 85, 247, 0.45)');
+  grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+  charts.week = new Chart(weekCanvas, {
+    type: 'line',
+    data: { labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets: [{
+      data: [3, 4, 5, 4, 5, 5, 4],
+      borderColor: '#a855f7', backgroundColor: grad, fill: true,
+      borderWidth: 2.5, tension: 0.4,
+      pointBackgroundColor: '#fff', pointBorderColor: '#a855f7', pointBorderWidth: 2, pointRadius: 4
+    }]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#888', font: { size: 11 } }, border: { display: false } },
+        y: { display: false, min: 0, max: 6 }
+      }
+    }
+  });
+
+  charts.bars = new Chart(document.getElementById('habitBars'), {
+    type: 'bar',
+    data: {
+      labels: ['Water','Study','Read','Gym','Diet'],
+      datasets: [{
+        data: [100, 100, 86, 71, 71],
+        backgroundColor: ['#60a5fa','#facc15','#c084fc','#f472b6','#4ade80'],
+        borderRadius: 6, barThickness: 18
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: {
+        x: { display: false, min: 0, max: 100 },
+        y: { grid: { display: false }, ticks: { color: '#ccc', font: { size: 12 } }, border: { display: false } }
+      }
+    }
+  });
+
+  /* ---------- SCREEN SWITCHING ---------- */
+  const screens = document.querySelectorAll('.screen');
+  const navs    = document.querySelectorAll('.nav-btn');
+
+  function showScreen(id) {
+    screens.forEach(s => { s.style.display = (s.id === id) ? 'block' : 'none'; });
+    navs.forEach(n   => n.classList.toggle('on', n.dataset.screen === id));
+    requestAnimationFrame(() => {
+      Object.values(charts).forEach(c => { try { c.resize(); } catch (e) {} });
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  navs.forEach(n => n.addEventListener('click', () => showScreen(n.dataset.screen)));
+
+  /* ---------- DATA (subtítulo no topo) ---------- */
+  const dateEl = document.getElementById('today-date');
+  if (dateEl) {
+    const opts = { weekday: 'long', month: 'long', day: 'numeric' };
+    dateEl.textContent = new Date().toLocaleDateString('pt-BR', opts);
+  }
+
+  /* ---------- BOOT ---------- */
+  loadState();
+  refreshToday();
+  showScreen('screen-today');
+})();
+</script>
+
+</body>
+</html>
